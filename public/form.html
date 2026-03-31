@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proxy Review — Data Entry</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    /* ── Spreadsheet table ── */
+    .section-block { margin-bottom: 40px; }
+
+    .section-title-bar {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-bottom: none;
+      padding: 10px 16px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tbl-scroll { overflow-x: auto; border: 1px solid #d1d5db; }
+
+    .attr-tbl {
+      border-collapse: collapse;
+      min-width: max-content;
+      width: 100%;
+      background: #fff;
+    }
+
+    /* header row */
+    .attr-tbl thead th {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111827;
+      text-align: left;
+      vertical-align: bottom;
+      white-space: normal;
+      min-width: 72px;
+      line-height: 1.3;
+    }
+
+    /* sticky title column */
+    .attr-tbl .col-title-th,
+    .attr-tbl .col-title-td {
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 2;
+      min-width: 200px;
+      max-width: 220px;
+      border: 1px solid #d1d5db;
+    }
+    .attr-tbl thead .col-title-th { z-index: 3; }
+
+    /* data cells */
+    .attr-tbl tbody td {
+      border: 1px solid #d1d5db;
+      padding: 6px 8px;
+      vertical-align: middle;
+    }
+
+    /* row title cell */
+    .attr-tbl .col-title-td {
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+      white-space: nowrap;
+      padding: 8px 10px;
+    }
+    .attr-tbl .col-title-td .row-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: #6b7280;
+      margin-top: 1px;
+    }
+    .attr-tbl .col-title-td .row-num {
+      color: #6b7280;
+      font-weight: 400;
+      margin-right: 6px;
+      font-size: 12px;
+    }
+
+    /* inline text/number inputs (look like bare cells) */
+    .attr-tbl input.cell-input {
+      border: none;
+      outline: none;
+      width: 100%;
+      min-width: 80px;
+      background: transparent;
+      font-size: 13px;
+      color: #111827;
+      font-family: inherit;
+      padding: 0;
+    }
+    .attr-tbl input.cell-input:focus { background: #eff6ff; }
+    .attr-tbl td:focus-within { background: #eff6ff; }
+
+    /* name input inside sticky column */
+    .attr-tbl input.name-input {
+      border: none;
+      outline: none;
+      width: 100%;
+      background: transparent;
+      font-size: 13px;
+      font-family: inherit;
+      color: #111827;
+      padding: 0;
+    }
+    .attr-tbl input.name-input::placeholder { color: #9ca3af; }
+
+    /* ── Tri-state checkbox ── */
+    .cb {
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid #9ca3af;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+      transition: background .1s, border-color .1s;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .cb[data-state="yes"] {
+      background: #057a55;
+      border-color: #057a55;
+      color: #fff;
+    }
+    .cb[data-state="no"] {
+      background: #e02424;
+      border-color: #e02424;
+      color: #fff;
+    }
+
+    /* center checkboxes in their cell */
+    .cb-cell { text-align: center; }
+
+    /* ── Progress / header ── */
+    .sticky-header {
+      position: sticky;
+      top: 56px; /* below page-header */
+      z-index: 50;
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .progress-info { font-size: 13px; color: #6b7280; white-space: nowrap; }
+
+    /* ── Comments ── */
+    .attr-tbl tbody td[data-fid] { position: relative; cursor: context-menu; }
+
+    .comment-dot {
+      position: absolute;
+      top: 3px; right: 3px;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #f97316;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    /* floating popup */
+    #comment-popup {
+      position: fixed;
+      z-index: 9999;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.15);
+      padding: 14px 16px;
+      width: 300px;
+      display: none;
+    }
+    #comment-popup .popup-add-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+    #comment-popup .btn-add-comment {
+      border: 1.5px solid #d1d5db;
+      background: #fff;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #374151;
+    }
+    #comment-popup .btn-add-comment:hover { background: #f9fafb; }
+    #popup-textarea {
+      width: 100%; height: 76px; resize: vertical;
+      font-size: 13px; font-family: inherit;
+      border: 1px solid #d1d5db; border-radius: 6px;
+      padding: 7px 9px; box-sizing: border-box;
+      outline: none;
+    }
+    #popup-textarea:focus { border-color: #1a56db; }
+    .popup-comment-card {
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px solid #f3f4f6;
+    }
+    .popup-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #6b7280; color: #fff;
+      font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .popup-tags { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0; }
+    .popup-tag {
+      background: #f3f4f6; border-radius: 4px;
+      padding: 1px 7px; font-size: 11px; color: #374151;
+    }
+    .popup-comment-text { font-size: 13px; color: #111827; line-height: 1.5; }
+    .popup-view-all {
+      display: flex; justify-content: flex-end;
+      margin-top: 10px; font-size: 12px;
+    }
+    .popup-view-all a { color: #374151; text-decoration: none; font-weight: 500; }
+    .popup-view-all a:hover { text-decoration: underline; }
+
+    /* comments summary at top */
+    #comments-summary {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+    #comments-summary .summary-header {
+      font-size: 15px; font-weight: 600; color: #111827; margin-bottom: 12px;
+    }
+    .summary-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 7px 0; border-top: 1px solid #f3f4f6;
+    }
+    .summary-item-body { font-size: 13px; color: #374151; }
+    .summary-item-meta { font-size: 12px; color: #6b7280; margin-bottom: 2px; }
+    .summary-item-text {
+      color: #111827;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 560px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <span class="logo">Proxy Review Assessment</span>
+  <div class="header-right">
+    <span id="userEmail" class="text-muted"></span>
+    <button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>
+    <a href="/admin" class="btn btn-ghost btn-sm hidden" id="backToAdminBtn">← Back to Admin</a>
+  </div>
+</header>
+
+<div class="sticky-header">
+  <div>
+    <strong style="font-size:15px;">Microsoft Corporation — 2025 Proxy Statement</strong>
+    <span id="adminViewBanner" class="hidden" style="margin-left:12px;color:#d97706;font-weight:600;font-size:13px;">Admin view — read only</span>
+    <span id="autoSaveHint" class="text-muted text-sm" style="margin-left:12px;">Answers auto-save as you type.</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span id="autoSaveStatus" class="text-muted text-sm"></span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="progressLabel" class="progress-info"></span>
+      <div class="progress-bar-wrap" style="width:140px;">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" id="submitBtn">Submit</button>
+  </div>
+</div>
+
+<div style="padding: 24px;">
+  <div id="comments-summary" class="hidden"></div>
+  <div id="alert" class="alert alert-error hidden"></div>
+  <div id="successAlert" class="alert alert-success hidden"></div>
+  <div id="formContainer"></div>
+</div>
+
+<!-- Comment popup (shown on right-click) -->
+<div id="comment-popup">
+  <div class="popup-add-row">
+    <button class="btn-add-comment" id="popupAddBtn">&#8853; Comment</button>
+  </div>
+  <div id="popupTextareaWrap" style="display:none; margin-bottom:8px;">
+    <textarea id="popupTextarea" placeholder="Add a comment…"></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+      <button class="btn btn-ghost btn-sm" id="popupCancelBtn">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="popupSaveBtn">Save</button>
+    </div>
+  </div>
+  <div id="popupCommentCard"></div>
+  <div class="popup-view-all hidden" id="popupViewAll">
+    <a href="#comments-summary" id="popupViewAllLink">View all in panel ↑</a>
+  </div>
+</div>
+
+<script>
+let SECTIONS = [];
+let savedAnswers = {};
+let autoSaveTimer = null;
+let allComments = [];
+let activePopupFid = null;
+let activePopupFieldLabel = '';
+let activePopupContextLabel = '';
+let candidateName = '';
+
+let adminViewMode = false;
+
+async function init() {
+  const viewEmail = new URLSearchParams(window.location.search).get('view');
+  const me = await fetch('/api/auth/me').then(r => r.json());
+
+  if (viewEmail && me.role === 'admin') {
+    // ── Admin read-only view of a candidate's sheet ──
+    adminViewMode = true;
+    document.getElementById('userEmail').textContent = decodeURIComponent(viewEmail);
+    document.getElementById('logoutBtn').classList.add('hidden');
+    document.getElementById('backToAdminBtn').classList.remove('hidden');
+    document.getElementById('submitBtn').classList.add('hidden');
+    document.getElementById('autoSaveHint').classList.add('hidden');
+    document.getElementById('adminViewBanner').classList.remove('hidden');
+
+    const [sections, sheetData] = await Promise.all([
+      fetch('/api/fields').then(r => r.json()),
+      fetch(`/api/admin/candidate-sheet/${encodeURIComponent(viewEmail)}`).then(r => r.json()),
+    ]);
+
+    SECTIONS       = sections;
+    savedAnswers   = sheetData.answers;
+    allComments    = sheetData.comments;
+    candidateName  = decodeURIComponent(viewEmail).split('@')[0];
+
+  } else {
+    // ── Normal candidate view ──
+    if (me.role !== 'candidate') { window.location.href = '/'; return; }
+    document.getElementById('userEmail').textContent = me.email;
+    candidateName = me.email.split('@')[0];
+
+    const [sections, answers, comments] = await Promise.all([
+      fetch('/api/fields').then(r => r.json()),
+      fetch('/api/submission').then(r => r.json()),
+      fetch('/api/comments').then(r => r.json()),
+    ]);
+
+    SECTIONS     = sections;
+    savedAnswers = answers;
+    allComments  = comments;
+  }
+
+  renderAllSections();
+  updateProgress();
+  attachCommentDots();
+  renderCommentSummary();
+
+  if (adminViewMode) {
+    // Disable all inputs and checkboxes after render
+    document.querySelectorAll('.cell-input').forEach(el => el.disabled = true);
+    document.querySelectorAll('.cb').forEach(el => el.style.pointerEvents = 'none');
+  }
+}
+
+// ── Rendering ────────────────────────────────────────────
+
+function renderAllSections() {
+  document.getElementById('formContainer').innerHTML =
+    SECTIONS.map(s => s.type === 'single' ? renderSingle(s) : renderMulti(s)).join('');
+
+  // Attach change listeners to all inputs
+  document.querySelectorAll('.cell-input, .name-input').forEach(el => {
+    el.addEventListener('input', () => { updateProgress(); scheduleAutoSave(); });
+  });
+}
+
+function renderSingle(section) {
+  const colHeaders = section.fields.map(f =>
+    `<th>${esc(f.label).replace(/\n/g,'<br>')}</th>`).join('');
+
+  const contextLabel = section.rowTitle || '';
+  const cells = section.fields.map(f => {
+    const fid = `${section.id}_${f.id}`;
+    const val = savedAnswers[fid] ?? '';
+    return `<td class="${f.type === 'yesno' ? 'cb-cell' : ''}" data-fid="${esc(fid)}" data-field-label="${esc(f.label)}" data-context-label="${esc(contextLabel)}">${renderCell(f, fid, val)}</td>`;
+  }).join('');
+
+  return `
+    <div class="section-block">
+      <div class="section-title-bar">${esc(section.label)}</div>
+      <div class="tbl-scroll">
+        <table class="attr-tbl">
+          <thead><tr>
+            <th class="col-title-th">Title</th>
+            ${colHeaders}
+          </tr></thead>
+          <tbody><tr>
+            <td class="col-title-td">
+              ${esc(section.rowTitle)}
+              <span class="row-sub">${esc(section.rowSubtitle || '')}</span>
+            </td>
+            ${cells}
+          </tr></tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderMulti(section) {
+  const colHeaders = section.fields.map(f =>
+    `<th>${esc(f.label).replace(/\n/g,'<br>')}</th>`).join('');
+
+  const rows = Array.from({ length: section.maxRows }, (_, i) => {
+    const rowNum = i + 1;
+    const hardcodedName = section.rowNames ? section.rowNames[i] : null;
+
+    const contextLabel = hardcodedName || `${section.rowPlaceholder || 'Row'} ${rowNum}`;
+    const cells = section.fields.map(f => {
+      const fid = `${section.id}_${rowNum}_${f.id}`;
+      const val = savedAnswers[fid] ?? '';
+      return `<td class="${f.type === 'yesno' ? 'cb-cell' : ''}" data-fid="${esc(fid)}" data-field-label="${esc(f.label)}" data-context-label="${esc(contextLabel)}">${renderCell(f, fid, val)}</td>`;
+    }).join('');
+
+    const titleCell = hardcodedName
+      ? `<td class="col-title-td"><span class="row-num">${rowNum}</span>${esc(hardcodedName)}</td>`
+      : `<td class="col-title-td">
+           <span class="row-num">${rowNum}</span>
+           <input class="name-input" type="text" data-fid="${esc(`${section.id}_${rowNum}_name`)}"
+                  value="${esc(savedAnswers[`${section.id}_${rowNum}_name`] ?? '')}"
+                  placeholder="${esc(section.rowPlaceholder || 'Name')}">
+         </td>`;
+
+    return `<tr>${titleCell}${cells}</tr>`;
+  }).join('');
+
+  return `
+    <div class="section-block">
+      <div class="section-title-bar">${esc(section.label)}</div>
+      <div class="tbl-scroll">
+        <table class="attr-tbl">
+          <thead><tr>
+            <th class="col-title-th">Title</th>
+            ${colHeaders}
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderCell(field, fid, val) {
+  if (field.type === 'yesno') {
+    const state = (val === 'yes' || val === 'no') ? val : '';
+    return `<div class="cb" data-state="${state}" data-fid="${esc(fid)}" onclick="cycleCb(this)">
+              ${state === 'yes' ? '✓' : state === 'no' ? '✕' : ''}
+            </div>`;
+  }
+  return `<input class="cell-input" type="${field.type === 'number' ? 'number' : 'text'}"
+            data-fid="${esc(fid)}" value="${esc(val)}"
+            placeholder="${field.type === 'dollar' ? '$0' : field.type === 'percent' ? '0' : ''}">`;
+}
+
+// ── Checkbox cycle ────────────────────────────────────────
+
+function cycleCb(el) {
+  const states = ['', 'yes', 'no'];
+  const next = states[(states.indexOf(el.dataset.state) + 1) % states.length];
+  el.dataset.state = next;
+  el.textContent = next === 'yes' ? '✓' : next === 'no' ? '✕' : '';
+  updateProgress();
+  scheduleAutoSave();
+}
+
+// ── Data collection ───────────────────────────────────────
+
+function collectAnswers() {
+  const answers = {};
+  // text / number inputs
+  document.querySelectorAll('.cell-input, .name-input').forEach(el => {
+    if (el.dataset.fid) answers[el.dataset.fid] = el.value;
+  });
+  // checkboxes
+  document.querySelectorAll('.cb[data-fid]').forEach(el => {
+    answers[el.dataset.fid] = el.dataset.state; // '', 'yes', or 'no'
+  });
+  return answers;
+}
+
+function countFilled(answers) {
+  return Object.values(answers).filter(v => v !== '').length;
+}
+
+function totalFields() {
+  let n = 0;
+  for (const s of SECTIONS) {
+    if (s.type === 'single') n += s.fields.length;
+    else n += s.maxRows * (s.fields.length + 1); // +1 for name
+  }
+  return n;
+}
+
+function updateProgress() {
+  const answers = collectAnswers();
+  const filled = countFilled(answers);
+  const total  = totalFields();
+  const pct    = total > 0 ? Math.round((filled / total) * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${filled} / ${total}`;
+}
+
+// ── Auto-save ─────────────────────────────────────────────
+
+function scheduleAutoSave() {
+  if (adminViewMode) return;
+  clearTimeout(autoSaveTimer);
+  setStatus('Unsaved…');
+  autoSaveTimer = setTimeout(autoSave, 1500);
+}
+
+async function autoSave() {
+  setStatus('Saving…');
+  try {
+    await fetch('/api/submission', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers: collectAnswers() }),
+    });
+    setStatus('Saved');
+    setTimeout(() => setStatus(''), 2000);
+  } catch {
+    setStatus('Save failed');
+  }
+}
+
+function setStatus(msg) {
+  document.getElementById('autoSaveStatus').textContent = msg;
+}
+
+// ── Submit ────────────────────────────────────────────────
+
+document.getElementById('submitBtn').addEventListener('click', async () => {
+  clearTimeout(autoSaveTimer);
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  try {
+    const res = await fetch('/api/submission', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers: collectAnswers() }),
+    });
+    if (res.ok) {
+      await fetch('/api/submission/submit', { method: 'POST' });
+      document.getElementById('successAlert').textContent =
+        'Answers submitted. You can continue editing until the deadline.';
+      document.getElementById('successAlert').classList.remove('hidden');
+      document.getElementById('alert').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setStatus('Submitted');
+    } else throw new Error();
+  } catch {
+    document.getElementById('alert').textContent = 'Submission failed. Please try again.';
+    document.getElementById('alert').classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Submit';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  window.location.href = '/';
+});
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Comment dots & summary ────────────────────────────────
+
+function attachCommentDots() {
+  // Remove existing dots
+  document.querySelectorAll('.comment-dot').forEach(d => d.remove());
+  // Group comments by field_id
+  const byField = {};
+  for (const c of allComments) {
+    if (!byField[c.field_id]) byField[c.field_id] = [];
+    byField[c.field_id].push(c);
+  }
+  for (const [fid, comments] of Object.entries(byField)) {
+    const td = document.querySelector(`td[data-fid="${CSS.escape(fid)}"]`);
+    if (td && !td.querySelector('.comment-dot')) {
+      const dot = document.createElement('span');
+      dot.className = 'comment-dot';
+      dot.title = `${comments.length} comment${comments.length > 1 ? 's' : ''}`;
+      td.appendChild(dot);
+    }
+  }
+}
+
+function renderCommentSummary() {
+  const panel = document.getElementById('comments-summary');
+  if (!allComments.length) { panel.classList.add('hidden'); return; }
+
+  const sorted = [...allComments].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  const recent = sorted.slice(0, 3);
+  const total  = allComments.length;
+  const showing = Math.min(3, total);
+
+  const itemsHtml = recent.map(c => `
+    <div class="summary-item">
+      <div class="popup-avatar">${avatarInitials(candidateName)}</div>
+      <div class="summary-item-body">
+        <div class="summary-item-meta">${esc(candidateName)} &middot; ${timeAgo(c.created_at)}</div>
+        <div class="summary-item-text">${esc(c.field_label)}${c.context_label ? ' &middot; ' + esc(c.context_label) : ''} &mdash; ${esc(c.text)}</div>
+      </div>
+    </div>`).join('');
+
+  panel.innerHTML = `
+    <div class="summary-header">${total} comment${total !== 1 ? 's' : ''}, showing ${showing} most recent</div>
+    ${itemsHtml}`;
+  panel.classList.remove('hidden');
+}
+
+// ── Comment popup ─────────────────────────────────────────
+
+function openCommentPopup(fid, td, fieldLabel, contextLabel) {
+  activePopupFid = fid;
+  activePopupFieldLabel = fieldLabel;
+  activePopupContextLabel = contextLabel;
+
+  // Reset form state
+  document.getElementById('popupTextareaWrap').style.display = 'none';
+  document.getElementById('popupAddBtn').style.display = '';
+  document.getElementById('popupTextarea').value = '';
+
+  // Show most recent comment for this field
+  const fieldComments = allComments
+    .filter(c => c.field_id === fid)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  const card = document.getElementById('popupCommentCard');
+  const viewAll = document.getElementById('popupViewAll');
+
+  if (fieldComments.length) {
+    const c = fieldComments[0];
+    const tagsHtml = [c.field_label, c.context_label].filter(Boolean)
+      .map(t => `<span class="popup-tag">${esc(t)}</span>`).join('');
+    card.innerHTML = `
+      <div class="popup-comment-card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <div class="popup-avatar">${avatarInitials(candidateName)}</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;">${esc(candidateName)}</div>
+            <div style="font-size:11px;color:#6b7280;">${timeAgo(c.created_at)}</div>
+          </div>
+        </div>
+        <div class="popup-tags">${tagsHtml}</div>
+        <div class="popup-comment-text">${esc(c.text)}</div>
+      </div>`;
+    viewAll.classList.remove('hidden');
+  } else {
+    card.innerHTML = '';
+    viewAll.classList.add('hidden');
+  }
+
+  // Position popup near the cell
+  const popup = document.getElementById('comment-popup');
+  const rect  = td.getBoundingClientRect();
+  const pw    = 300;
+  let left    = rect.right + 8;
+  if (left + pw > window.innerWidth - 12) left = rect.left - pw - 8;
+  let top = rect.top + window.scrollY;
+  popup.style.left = Math.max(8, left) + 'px';
+  popup.style.top  = Math.max(8, top)  + 'px';
+  popup.style.display = 'block';
+}
+
+function closePopup() {
+  document.getElementById('comment-popup').style.display = 'none';
+  activePopupFid = null;
+}
+
+// Right-click to open popup
+document.addEventListener('contextmenu', e => {
+  const td = e.target.closest('td[data-fid]');
+  if (!td) return;
+  e.preventDefault();
+  openCommentPopup(td.dataset.fid, td, td.dataset.fieldLabel, td.dataset.contextLabel);
+});
+
+// Dismiss popup on outside click
+document.addEventListener('click', e => {
+  const popup = document.getElementById('comment-popup');
+  if (popup.style.display !== 'none' && !popup.contains(e.target)) closePopup();
+});
+
+// "⊕ Comment" reveals textarea
+document.getElementById('popupAddBtn').addEventListener('click', () => {
+  document.getElementById('popupAddBtn').style.display = 'none';
+  document.getElementById('popupTextareaWrap').style.display = 'block';
+  document.getElementById('popupTextarea').focus();
+});
+
+document.getElementById('popupCancelBtn').addEventListener('click', () => {
+  document.getElementById('popupTextareaWrap').style.display = 'none';
+  document.getElementById('popupAddBtn').style.display = '';
+  document.getElementById('popupTextarea').value = '';
+});
+
+document.getElementById('popupSaveBtn').addEventListener('click', async () => {
+  const text = document.getElementById('popupTextarea').value.trim();
+  if (!text || !activePopupFid) return;
+
+  const btn = document.getElementById('popupSaveBtn');
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/comments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fieldId: activePopupFid,
+        fieldLabel: activePopupFieldLabel,
+        contextLabel: activePopupContextLabel,
+        text,
+      }),
+    });
+    if (res.ok) {
+      const newComment = await res.json();
+      allComments = [newComment, ...allComments];
+      attachCommentDots();
+      renderCommentSummary();
+      closePopup();
+    }
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('popupViewAllLink').addEventListener('click', () => {
+  closePopup();
+  document.getElementById('comments-summary').scrollIntoView({ behavior: 'smooth' });
+});
+
+// ── Helpers ───────────────────────────────────────────────
+
+function timeAgo(iso) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1)  return 'just now';
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24)  return `${hrs}h`;
+  const days = Math.floor(hrs / 24);
+  if (days < 30) return `${days}d`;
+  return `${Math.floor(days / 30)}mo`;
+}
+
+function avatarInitials(name) {
+  return name.slice(0, 2).toUpperCase();
+}
+
+init();
+</script>
+</body>
+</html>

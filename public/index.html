@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proxy Review Assessment</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    /* Diagonal background band — matches iconik login page exactly */
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 0;
+    }
+    .page-bg::before {
+      content: '';
+      position: absolute;
+      top: -400px;
+      left: 0;
+      right: 0;
+      height: 800px;
+      background: linear-gradient(90deg, #ffffff 0%, #e9e9e9 35%, #e9e9e9 100%);
+      transform: skewY(-12deg);
+      transform-origin: top left;
+    }
+
+    /* Layout */
+    .auth-wrap {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    /* Logo above card */
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-self: flex-start;
+      margin-left: calc(50% - 220px);
+    }
+
+    .logo-wordmark {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a1a;
+      letter-spacing: -0.3px;
+    }
+
+    /* Card */
+    .auth-card {
+      background: #ffffff;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.07), 0 10px 40px rgba(0,0,0,0.10);
+      border: 1px solid #e8e8e8;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .auth-card h1 {
+      color: #1f2937;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .auth-card .form-group label {
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .auth-card input[type="email"] {
+      background: #eef2f8;
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      color: #1f2937;
+    }
+    .auth-card input[type="email"]:focus {
+      border-color: #51bf21;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(81,191,33,.15);
+      outline: none;
+    }
+
+    .auth-card .btn-primary {
+      background: #4a9c2a;
+      font-size: 15px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .auth-card .btn-primary:hover { background: #3d8522; }
+  </style>
+</head>
+<body>
+
+<div class="page-bg"></div>
+
+<div class="auth-wrap">
+
+  <!-- Logo: exact SVGs from iconik source -->
+  <div class="logo-area">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32px" height="32px" viewBox="0 0 267.462 330.623">
+      <path d="M114.893 321.46c-8.638-4.99-37.994-21.94-65.236-37.668L.127 255.196.106 179.88c-.012-41.424.002-75.317.03-75.317.028 0 29.403 16.945 65.277 37.656l65.226 37.655v75.332c.002 41.433-.008 75.331-.02 75.33-.011-.003-7.088-4.087-15.726-9.076zM133.71 97.055L94.065 74.148V37.116c0-20.367.015-37.031.034-37.031.055 0 79.156 45.713 79.231 45.788.037.037.058 16.722.046 37.078l-.021 37.012z" fill="#bef602"></path>
+      <path d="M136.822 255.211l.001-75.337 65.226-37.655c35.874-20.71 65.248-37.656 65.277-37.656.028 0 .042 33.895.03 75.322l-.021 75.32-24.045 13.883-106.405 61.425c-.035.02-.063-33.866-.063-75.302z" fill="#51bf21"></path>
+      <path d="M95.713 152.506c-20.864-12.05-50.21-28.994-65.214-37.656-15.005-8.661-27.28-15.769-27.281-15.795 0-.047 5.492-3.225 56.303-32.573 15.11-8.727 27.693-15.997 27.96-16.154l.488-.285V69.16l-2.625-1.519-2.626-1.519-3.425 1.97c-1.883 1.084-3.426 1.99-3.427 2.013-.001.023 24.306 14.075 54.017 31.227l54.02 31.185 3.425-1.975c1.884-1.086 3.424-1.994 3.423-2.017-.001-.023-2.526-1.495-5.609-3.271l-5.606-3.23-.022-35.917-.02-35.918.19.12c.105.067 19.156 11.07 42.336 24.451s42.116 24.359 42.08 24.394c-.037.036-7.801 4.528-17.254 9.982-9.453 5.454-17.36 10.035-17.569 10.18-.47.326-61.895 35.794-61.988 35.794-.037 0-7.565 4.33-16.728 9.622s-16.718 9.636-16.788 9.653c-.07.016-17.197-9.829-38.06-21.878z" fill="#15854b"></path>
+    </svg>
+    <span class="logo-wordmark">iconik</span>
+  </div>
+
+  <!-- Login card -->
+  <div class="auth-card">
+    <h1>Welcome</h1>
+    <p class="subtitle">Thank you for applying to iconik. Please enter your email address to continue to the research exercise.</p>
+
+    <div id="alert" class="alert alert-error hidden"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="submitBtn">Continue</button>
+    </form>
+
+    <p class="text-muted text-sm mt-4" style="text-align:center;">
+      Not on the list? Contact your assessment coordinator.
+    </p>
+  </div>
+
+</div>
+
+<script>
+fetch('/api/auth/me').then(r => r.json()).then(d => {
+  if (d.role === 'candidate') window.location.href = '/form';
+});
+
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn   = document.getElementById('submitBtn');
+  const alert = document.getElementById('alert');
+  const email = document.getElementById('email').value.trim();
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Checking...';
+  alert.classList.add('hidden');
+  try {
+    const res  = await fetch('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json();
+    if (res.ok) { window.location.href = '/form'; }
+    else { alert.textContent = data.error || 'An error occurred.'; alert.classList.remove('hidden'); }
+  } catch {
+    alert.textContent = 'Network error. Please try again.'; alert.classList.remove('hidden');
+  } finally { btn.disabled = false; btn.textContent = 'Continue'; }
+});
+</script>
+</body>
+</html>

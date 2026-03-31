@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Proxy Review</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .section-title-bar {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-bottom: none;
+      padding: 10px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin-top: 24px;
+    }
+    .tbl-scroll { overflow-x: auto; border: 1px solid #d1d5db; margin-bottom: 8px; }
+    .attr-tbl { border-collapse: collapse; min-width: max-content; width: 100%; background: #fff; }
+    .attr-tbl thead th {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      padding: 7px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: left;
+      vertical-align: bottom;
+      min-width: 70px;
+      line-height: 1.3;
+    }
+    .attr-tbl .col-title-th,
+    .attr-tbl .col-title-td {
+      position: sticky; left: 0; background: #fff; z-index: 2;
+      min-width: 180px; border: 1px solid #d1d5db;
+    }
+    .attr-tbl thead .col-title-th { z-index: 3; }
+    .attr-tbl tbody td { border: 1px solid #d1d5db; padding: 5px 8px; vertical-align: middle; }
+    .attr-tbl .col-title-td { font-size: 12px; font-weight: 500; padding: 7px 9px; white-space: nowrap; }
+    .attr-tbl input.cell-input {
+      border: none; outline: none; width: 100%; min-width: 70px;
+      background: transparent; font-size: 12px; font-family: inherit; padding: 0;
+    }
+    .attr-tbl input.cell-input:focus { background: #eff6ff; }
+    .attr-tbl td:focus-within { background: #eff6ff; }
+    .attr-tbl .row-num { color: #6b7280; font-size: 11px; margin-right: 5px; }
+    .cb { width: 20px; height: 20px; border: 1.5px solid #9ca3af; border-radius: 3px;
+          display: inline-flex; align-items: center; justify-content: center;
+          cursor: pointer; user-select: none; font-size: 12px; font-weight: 700;
+          transition: background .1s, border-color .1s; flex-shrink: 0; }
+    .cb[data-state="yes"] { background: #057a55; border-color: #057a55; color: #fff; }
+    .cb[data-state="no"]  { background: #e02424; border-color: #e02424; color: #fff; }
+    .cb-cell { text-align: center; }
+    .ak-note { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- Login screen -->
+<div id="loginScreen" class="auth-wrap">
+  <div class="auth-card">
+    <h1>Admin Login</h1>
+    <p class="subtitle">Enter your admin password to continue.</p>
+    <div id="loginAlert" class="alert alert-error hidden"></div>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Admin password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="loginBtn">Log In</button>
+    </form>
+  </div>
+</div>
+
+<!-- Dashboard (shown after login) -->
+<div id="dashboard" class="hidden">
+  <header class="page-header">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="32px" height="32px" viewBox="0 0 267.462 330.623">
+        <path d="M114.893 321.46c-8.638-4.99-37.994-21.94-65.236-37.668L.127 255.196.106 179.88c-.012-41.424.002-75.317.03-75.317.028 0 29.403 16.945 65.277 37.656l65.226 37.655v75.332c.002 41.433-.008 75.331-.02 75.33-.011-.003-7.088-4.087-15.726-9.076zM133.71 97.055L94.065 74.148V37.116c0-20.367.015-37.031.034-37.031.055 0 79.156 45.713 79.231 45.788.037.037.058 16.722.046 37.078l-.021 37.012z" fill="#bef602"></path>
+        <path d="M136.822 255.211l.001-75.337 65.226-37.655c35.874-20.71 65.248-37.656 65.277-37.656.028 0 .042 33.895.03 75.322l-.021 75.32-24.045 13.883-106.405 61.425c-.035.02-.063-33.866-.063-75.302z" fill="#51bf21"></path>
+        <path d="M95.713 152.506c-20.864-12.05-50.21-28.994-65.214-37.656-15.005-8.661-27.28-15.769-27.281-15.795 0-.047 5.492-3.225 56.303-32.573 15.11-8.727 27.693-15.997 27.96-16.154l.488-.285V69.16l-2.625-1.519-2.626-1.519-3.425 1.97c-1.883 1.084-3.426 1.99-3.427 2.013-.001.023 24.306 14.075 54.017 31.227l54.02 31.185 3.425-1.975c1.884-1.086 3.424-1.994 3.423-2.017-.001-.023-2.526-1.495-5.609-3.271l-5.606-3.23-.022-35.917-.02-35.918.19.12c.105.067 19.156 11.07 42.336 24.451s42.116 24.359 42.08 24.394c-.037.036-7.801 4.528-17.254 9.982-9.453 5.454-17.36 10.035-17.569 10.18-.47.326-61.895 35.794-61.988 35.794-.037 0-7.565 4.33-16.728 9.622s-16.718 9.636-16.788 9.653c-.07.016-17.197-9.829-38.06-21.878z" fill="#15854b"></path>
+      </svg>
+    </div>
+    <div style="position:absolute;left:50%;transform:translateX(-50%);font-weight:600;font-size:15px;">Proxy Analyst Screener</div>
+    <div class="header-right">
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <div class="wide-container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="results">Results</button>
+      <button class="tab-btn" data-tab="candidates">Candidates</button>
+      <button class="tab-btn" data-tab="answerkey">Answer Key</button>
+    </div>
+
+    <!-- ===== RESULTS TAB ===== -->
+    <div id="tab-results" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2>Candidate Results</h2>
+          <button class="btn btn-ghost btn-sm" id="refreshResults">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table id="resultsTable">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Candidate</th>
+                <th>Submitted</th>
+                <th>Fields Submitted</th>
+                <th>Score</th>
+                <th>Correct / Total</th>
+                <th>Last Activity</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="resultsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detail view -->
+      <div id="detailCard" class="card mt-8 hidden">
+        <div class="card-header">
+          <h2 id="detailTitle">Candidate Detail</h2>
+          <button class="btn btn-ghost btn-sm" id="closeDetail">Close</button>
+        </div>
+        <div class="table-wrap">
+          <table id="detailTable">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Field</th>
+                <th>Candidate Answer</th>
+                <th>Correct Answer</th>
+                <th>Result</th>
+                <th>Override</th>
+              </tr>
+            </thead>
+            <tbody id="detailTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CANDIDATES TAB ===== -->
+    <div id="tab-candidates" class="tab-panel">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><h2>Add Candidate</h2></div>
+        <div class="card-body">
+          <div id="addAlert" class="alert hidden"></div>
+          <form id="addCandidateForm" class="flex gap-2" style="flex-wrap:wrap;">
+            <div class="form-group" style="flex:1;min-width:200px;margin-bottom:0;">
+              <label for="newEmail">Email</label>
+              <input type="email" id="newEmail" placeholder="candidate@example.com" required>
+            </div>
+            <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0;">
+              <label for="newName">Name (optional)</label>
+              <input type="text" id="newName" placeholder="Full name">
+            </div>
+            <div style="align-self:flex-end;">
+              <button type="submit" class="btn btn-primary">Add Candidate</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><h2>Approved Candidates</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Name</th>
+                <th>Date Added</th>
+                <th>Fields Submitted</th>
+                <th>Last Activity</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="candidatesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header" style="background:#f0fdf4;">
+          <h2 style="color:#057a55;">&#10003; Proceed</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Name</th>
+                <th>Date Added</th>
+                <th>Date Proceeded</th>
+                <th>Fields Submitted</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="proceedTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="background:#fef2f2;">
+          <h2 style="color:#e02424;">&#10007; Pass</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Name</th>
+                <th>Date Added</th>
+                <th>Date Passed</th>
+                <th>Fields Submitted</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="passTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ANSWER KEY TAB ===== -->
+    <div id="tab-answerkey" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Answer Key</h2>
+          <button class="btn btn-primary btn-sm" id="saveAnswerKey">Save Answer Key</button>
+        </div>
+        <div class="card-body">
+          <div id="answerKeyAlert" class="alert hidden"></div>
+          <p class="text-muted text-sm" style="margin-bottom:20px;">
+            Enter the correct answers for the Microsoft 2025 proxy statement. Leave blank for fields you don't want to score.
+          </p>
+          <div id="answerKeyForm"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /wide-container -->
+</div><!-- /dashboard -->
+
+<script>
+let SECTIONS = [];
+let currentResults = null;
+
+// --- Tab switching ---
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'results') loadResults();
+    if (btn.dataset.tab === 'candidates') loadCandidates();
+    if (btn.dataset.tab === 'answerkey') loadAnswerKey();
+  });
+});
+
+// --- Auth ---
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const alert = document.getElementById('loginAlert');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  const res = await fetch('/api/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: document.getElementById('password').value }),
+  });
+  const data = await res.json();
+
+  if (res.ok) {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('dashboard').classList.remove('hidden');
+    SECTIONS = await fetch('/api/fields').then(r => r.json());
+    loadResults();
+  } else {
+    alert.textContent = data.error || 'Login failed.';
+    alert.classList.remove('hidden');
+    alert.className = 'alert alert-error';
+    btn.disabled = false;
+    btn.textContent = 'Log In';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/admin/logout', { method: 'POST' });
+  window.location.reload();
+});
+
+// Check existing session on load
+(async () => {
+  const me = await fetch('/api/auth/me').then(r => r.json());
+  if (me.role === 'admin') {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('dashboard').classList.remove('hidden');
+    SECTIONS = await fetch('/api/fields').then(r => r.json());
+    loadResults();
+  }
+})();
+
+// --- Results ---
+async function loadResults() {
+  const data = await fetch('/api/admin/results').then(r => r.json());
+  currentResults = data;
+  const tbody = document.getElementById('resultsTbody');
+  const answerKeyEmpty = Object.keys(data.answerKey).length === 0;
+
+  if (!data.results.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--gray-500);padding:32px;">No candidates yet. Add some in the Candidates tab.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = data.results.map((r, i) => {
+    const scoreHtml = r.score === null
+      ? `<span class="score-badge score-none">No data</span>`
+      : scoreBadge(r.score);
+
+    const rankHtml = r.score !== null ? `<span class="rank-${i+1}">#${i+1}</span>` : '—';
+    const lastAct = r.last_submission ? new Date(r.last_submission + 'Z').toLocaleString() : 'Never';
+    const added   = new Date(r.added_at + 'Z').toLocaleString();
+
+    return `<tr>
+      <td>${rankHtml}</td>
+      <td>
+        <div style="font-weight:500;">${escHtml(r.name || '—')}</div>
+        <div class="text-muted text-sm">${escHtml(r.email)}</div>
+      </td>
+      <td>${r.submitted ? '<span style="color:var(--success);font-weight:600;">True</span>' : '<span style="color:var(--gray-500);">False</span>'}</td>
+      <td>${r.fields_submitted}</td>
+      <td>${scoreHtml}</td>
+      <td>${r.score !== null ? `${r.correct} / ${r.total}` : (answerKeyEmpty ? '<span class="text-muted text-sm">Set answer key first</span>' : '—')}</td>
+      <td class="text-muted text-sm">${lastAct}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="showDetail('${escHtml(r.email)}')">View</button>
+        <a class="btn btn-ghost btn-sm" href="/form?view=${encodeURIComponent(r.email)}" target="_blank" style="margin-left:4px;">View Form</a>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+document.getElementById('refreshResults').addEventListener('click', loadResults);
+
+function scoreBadge(score) {
+  const cls = score >= 80 ? 'score-high' : score >= 50 ? 'score-mid' : 'score-low';
+  return `<span class="score-badge ${cls}">${score}%</span>`;
+}
+
+let currentDetailEmail = null;
+
+async function showDetail(email) {
+  currentDetailEmail = email;
+  const data = await fetch(`/api/admin/results/${encodeURIComponent(email)}`).then(r => r.json());
+  renderDetail(data, email);
+  const card = document.getElementById('detailCard');
+  card.classList.remove('hidden');
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderDetail(data, email) {
+  const title = document.getElementById('detailTitle');
+  const tbody = document.getElementById('detailTbody');
+
+  const name = data.candidate?.name || email;
+  const scoreText = data.score !== null ? ` — ${data.score}% (${data.correct}/${data.total})` : '';
+  title.textContent = name + scoreText;
+
+  if (!data.details || !data.details.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--gray-500);padding:24px;">No fields found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = data.details.map(d => {
+    let resultLabel, overrideCell;
+
+    if (!d.has_answer_key) {
+      resultLabel  = `<span class="text-muted text-sm">—</span>`;
+      overrideCell = `<span class="text-muted text-sm">No answer key</span>`;
+    } else {
+      resultLabel = d.is_correct
+        ? `<span class="correct">${d.overridden ? '✓ Correct*' : '✓ Correct'}</span>`
+        : `<span class="incorrect">${d.overridden ? '✗ Incorrect*' : '✗ Incorrect'}</span>`;
+
+      const toggleLabel = d.is_correct ? 'Mark Incorrect' : 'Mark Correct';
+      const toggleValue = d.is_correct ? 'incorrect' : 'correct';
+      const clearBtn = d.overridden
+        ? `<button class="btn btn-ghost btn-sm" style="margin-left:4px;" onclick="applyOverride('${escHtml(email)}','${d.field_id}','clear')">Clear Override</button>`
+        : '';
+      overrideCell = `<button class="btn btn-ghost btn-sm" onclick="applyOverride('${escHtml(email)}','${d.field_id}','${toggleValue}')">${toggleLabel}</button>${clearBtn}`;
+    }
+
+    return `<tr id="row_${d.field_id}">
+      <td class="text-muted text-sm">${escHtml(d.category)}</td>
+      <td style="font-weight:500;">${escHtml(d.label)}</td>
+      <td>${escHtml(d.candidate_value) || '<span class="text-muted">blank</span>'}</td>
+      <td>${d.correct_value !== null ? escHtml(d.correct_value) : '<span class="text-muted">—</span>'}</td>
+      <td>${resultLabel}</td>
+      <td style="white-space:nowrap;">${overrideCell}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function applyOverride(email, fieldId, value) {
+  const res = await fetch(`/api/admin/results/${encodeURIComponent(email)}/override`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ field_id: fieldId, value }),
+  });
+  const data = await res.json();
+  renderDetail(data, email);
+  // Refresh the summary table scores in the background
+  loadResults();
+}
+
+document.getElementById('closeDetail').addEventListener('click', () => {
+  document.getElementById('detailCard').classList.add('hidden');
+});
+
+// --- Candidates ---
+async function loadCandidates() {
+  const candidates = await fetch('/api/admin/candidates').then(r => r.json());
+
+  const pending  = candidates.filter(c => !c.status);
+  const proceeded = candidates.filter(c => c.status === 'proceed');
+  const passed   = candidates.filter(c => c.status === 'pass');
+
+  renderApprovedTable(pending);
+  renderStatusTable('proceedTbody', proceeded, 'proceed');
+  renderStatusTable('passTbody',    passed,    'pass');
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso.endsWith('Z') ? iso : iso + 'Z').toLocaleString();
+}
+
+function renderApprovedTable(candidates) {
+  const tbody = document.getElementById('candidatesTbody');
+  if (!candidates.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--gray-500);padding:24px;">No pending candidates.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = candidates.map(c => `
+    <tr>
+      <td style="font-weight:500;">${escHtml(c.email)}</td>
+      <td>${escHtml(c.name || '—')}</td>
+      <td class="text-muted text-sm">${fmtDate(c.added_at)}</td>
+      <td>${c.fields_submitted}</td>
+      <td class="text-muted text-sm">${fmtDate(c.last_submission)}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-sm" style="background:#057a55;color:#fff;margin-right:4px;"
+          onclick="setStatus('${escHtml(c.email)}','proceed')">Proceed</button>
+        <button class="btn btn-sm" style="background:#e02424;color:#fff;margin-right:4px;"
+          onclick="setStatus('${escHtml(c.email)}','pass')">Pass</button>
+        <button class="btn btn-danger btn-sm"
+          onclick="removeCandidate('${escHtml(c.email)}')">Remove</button>
+      </td>
+    </tr>`).join('');
+}
+
+function renderStatusTable(tbodyId, candidates, status) {
+  const tbody = document.getElementById(tbodyId);
+  const label = status === 'proceed' ? 'proceeded' : 'passed';
+  const dateLabel = status === 'proceed' ? 'Date Proceeded' : 'Date Passed';
+  if (!candidates.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--gray-500);padding:24px;">No candidates ${label} yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = candidates.map(c => `
+    <tr>
+      <td style="font-weight:500;">${escHtml(c.email)}</td>
+      <td>${escHtml(c.name || '—')}</td>
+      <td class="text-muted text-sm">${fmtDate(c.added_at)}</td>
+      <td class="text-muted text-sm">${fmtDate(c.status_at)}</td>
+      <td>${c.fields_submitted}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-ghost btn-sm" style="margin-right:4px;"
+          onclick="setStatus('${escHtml(c.email)}',null)">Undo</button>
+        <button class="btn btn-danger btn-sm"
+          onclick="removeCandidate('${escHtml(c.email)}')">Remove</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function setStatus(email, status) {
+  await fetch(`/api/admin/candidates/${encodeURIComponent(email)}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  loadCandidates();
+}
+
+document.getElementById('addCandidateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const alert = document.getElementById('addAlert');
+  const email = document.getElementById('newEmail').value.trim();
+  const name  = document.getElementById('newName').value.trim();
+
+  const res = await fetch('/api/admin/candidates', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name }),
+  });
+  const data = await res.json();
+
+  if (res.ok) {
+    alert.textContent = `${email} added successfully.`;
+    alert.className = 'alert alert-success';
+    alert.classList.remove('hidden');
+    document.getElementById('newEmail').value = '';
+    document.getElementById('newName').value = '';
+    loadCandidates();
+  } else {
+    alert.textContent = data.error || 'Failed to add candidate.';
+    alert.className = 'alert alert-error';
+    alert.classList.remove('hidden');
+  }
+  setTimeout(() => alert.classList.add('hidden'), 3000);
+});
+
+async function removeCandidate(email) {
+  if (!confirm(`Remove ${email} from the approved list?`)) return;
+  await fetch(`/api/admin/candidates/${encodeURIComponent(email)}`, { method: 'DELETE' });
+  loadCandidates();
+}
+
+// --- Answer Key ---
+async function loadAnswerKey() {
+  const answerKey = await fetch('/api/admin/answer-key').then(r => r.json());
+  const container = document.getElementById('answerKeyForm');
+
+  let html = '<p class="ak-note">Click checkboxes to toggle Yes / No / blank (blank = not scored). Leave text fields empty to skip scoring that field.</p>';
+
+  for (const section of SECTIONS) {
+    html += `<div class="section-title-bar">${escHtml(section.label)}</div>`;
+
+    if (section.type === 'single') {
+      const colHeaders = section.fields.map(f =>
+        `<th>${escHtml(f.label).replace(/\n/g,'<br>')}</th>`).join('');
+      const cells = section.fields.map(f => {
+        const fid = `${section.id}_${f.id}`;
+        const val = answerKey[fid] ?? '';
+        return `<td class="${f.type === 'yesno' ? 'cb-cell' : ''}">${akCell(f, fid, val)}</td>`;
+      }).join('');
+      html += `<div class="tbl-scroll"><table class="attr-tbl">
+        <thead><tr><th class="col-title-th">Title</th>${colHeaders}</tr></thead>
+        <tbody><tr>
+          <td class="col-title-td">${escHtml(section.rowTitle || '')}</td>${cells}
+        </tr></tbody>
+      </table></div>`;
+
+    } else {
+      const colHeaders = section.fields.map(f =>
+        `<th>${escHtml(f.label).replace(/\n/g,'<br>')}</th>`).join('');
+      const rows = Array.from({ length: section.maxRows }, (_, i) => {
+        const rowNum = i + 1;
+        const hardcodedName = section.rowNames ? section.rowNames[i] : null;
+        const cells = section.fields.map(f => {
+          const fid = `${section.id}_${rowNum}_${f.id}`;
+          const val = answerKey[fid] ?? '';
+          return `<td class="${f.type === 'yesno' ? 'cb-cell' : ''}">${akCell(f, fid, val)}</td>`;
+        }).join('');
+        const titleCell = hardcodedName
+          ? `<td class="col-title-td"><span class="row-num">${rowNum}</span>${escHtml(hardcodedName)}</td>`
+          : (() => {
+              const nameFid = `${section.id}_${rowNum}_name`;
+              const nameVal = answerKey[nameFid] ?? '';
+              return `<td class="col-title-td"><span class="row-num">${rowNum}</span>
+                <input class="cell-input" type="text" data-fid="${escHtml(nameFid)}"
+                       value="${escHtml(nameVal)}" placeholder="${escHtml(section.rowPlaceholder || 'Name')}">
+              </td>`;
+            })();
+        return `<tr>${titleCell}${cells}</tr>`;
+      }).join('');
+      html += `<div class="tbl-scroll"><table class="attr-tbl">
+        <thead><tr><th class="col-title-th">Title</th>${colHeaders}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+    }
+  }
+
+  container.innerHTML = html;
+
+  // Attach listeners so checkboxes work
+  container.querySelectorAll('.cb').forEach(el => {
+    el.addEventListener('click', () => {
+      const states = ['', 'yes', 'no'];
+      const next = states[(states.indexOf(el.dataset.state) + 1) % states.length];
+      el.dataset.state = next;
+      el.textContent = next === 'yes' ? '✓' : next === 'no' ? '✕' : '';
+    });
+  });
+}
+
+function akCell(field, fid, val) {
+  if (field.type === 'yesno') {
+    const state = (val === 'yes' || val === 'no') ? val : '';
+    return `<div class="cb" data-state="${state}" data-fid="${escHtml(fid)}">
+              ${state === 'yes' ? '✓' : state === 'no' ? '✕' : ''}
+            </div>`;
+  }
+  const t = (field.type === 'number' || field.type === 'percent') ? 'number' : 'text';
+  return `<input class="cell-input" type="${t}" data-fid="${escHtml(fid)}" value="${escHtml(val)}">`;
+}
+
+function collectAnswerKey() {
+  const answers = {};
+  document.querySelectorAll('#answerKeyForm .cb[data-fid]').forEach(el => {
+    if (el.dataset.state) answers[el.dataset.fid] = el.dataset.state;
+  });
+  document.querySelectorAll('#answerKeyForm input.cell-input[data-fid]').forEach(el => {
+    if (el.value.trim()) answers[el.dataset.fid] = el.value.trim();
+  });
+  return answers;
+}
+
+document.getElementById('saveAnswerKey').addEventListener('click', async () => {
+  const btn = document.getElementById('saveAnswerKey');
+  const alert = document.getElementById('answerKeyAlert');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving...';
+
+  const res = await fetch('/api/admin/answer-key', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers: collectAnswerKey() }),
+  });
+
+  alert.textContent = res.ok ? 'Answer key saved.' : 'Failed to save.';
+  alert.className = `alert ${res.ok ? 'alert-success' : 'alert-error'}`;
+  alert.classList.remove('hidden');
+  btn.disabled = false;
+  btn.textContent = 'Save Answer Key';
+  setTimeout(() => alert.classList.add('hidden'), 3000);
+});
+
+function escHtml(str) {
+  return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
